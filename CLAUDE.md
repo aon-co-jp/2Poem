@@ -56,3 +56,20 @@
 ## 完成まで作り切る方針 / Finish everything policy (2026-11-27)
 **日本語**: 全リポジトリで、**未確認は自動で確認し、未実施は実施し、未了は完成させる**(確認を求めず進める)。使用頻度が低いと判断される機能や、**1から作り直す大規模開発になる内容でも、やめずに最後まで開発・TEST・DEBUGする**(別の方式で済ませない、後回しにしない)。進め方: 調査(英語・日本語の検索とGitHub) → 設計 → 実装 → 実機/実データで確認 → 失敗は原因を直して再試験 → README・CLAUDE・PORTING・POLICY を日英で更新 → push。「できた」と書くのは実測した範囲だけ、確認できなかった所は「未確認」と正直に書く。例外(確認を取る): 元に戻せない削除、秘密の公開、所有者の認証・決済・実機操作が要るもの、利用者のシステム設定の変更。
 **English**: In every repository, **verify what is unverified, do what is not yet done, and finish what is unfinished** automatically, without asking. Even features that look rarely used, or work that means **a large rewrite from scratch, are developed, tested and debugged to the end** (no substituting another approach, no postponing). Method: research (English and Japanese search plus GitHub) -> design -> implement -> verify on real devices or data -> fix causes and retest on failure -> update README, CLAUDE, PORTING and POLICY in Japanese and English -> push. Write "done" only for what was measured, and say "unverified" honestly for the rest. Exceptions that still need confirmation: irreversible deletions, publishing secrets, anything needing the owner's authentication, payment or real-device actions, and changes to the user's system settings.
+## 2026-12-05 2Poem の出力を安全側に: 未移植は 501・ローカル待ち受け・本文の上限 / Safer 2Poem output: 501 when unported, local bind, body limit
+
+**日本語**(`pl2pl web` の Python → Poem / RPoem 経路は 2Poem を使います)
+- 不具合: 2Poem の出力は、移植できていないルートにも 200 の成功応答を返し、`0.0.0.0` で待ち受け、本文の上限がありませんでした。DB エラーの中身も応答に出ていました。
+- 直した内容: 未移植のルート(画面の骨組みを含む)は 501、待ち受けは `127.0.0.1`、本文は 64KiB まで(超過 413)、`nosniff` を付け、DB エラーの詳細はサーバーのログだけに出します。
+- 実測(WSL): 見本4つ × poem・rpoem の8通りがビルド・起動し、`127.0.0.1` で待ち受け。未移植の `/hello` は 501、大きい本文は一致するルートで 413。2Poem の試験は35件成功(Windows)。
+- 注意: rpoem の出力では、存在しないパスやメソッドは上限の確認の前に 404 / 405 になります。DB を使う見本の実行は確認していません。
+
+**English** (the Python to Poem / RPoem path of `pl2pl web` uses 2Poem)
+- Bug: 2Poem outputs answered 200 success for unported routes, listened on `0.0.0.0`, had no body limit and put database error details into responses.
+- Fix: unported routes (view skeletons included) answer 501, the server listens on `127.0.0.1`, bodies are limited to 64 KiB (413), `nosniff` is sent, and database error details go only to the server log.
+- Verified (WSL): all eight combinations of the four examples with poem and rpoem build, start and listen on `127.0.0.1`. The unported `/hello` answers 501 and a large body gets 413 on a matching route. 35 2Poem tests pass (Windows).
+- Note: in the rpoem output, unknown paths or methods answer 404 / 405 before the size check. Running the database examples was not checked.
+
+**引っ越し可能な再開メッセージ / Portable resume message**
+- 日本語: 前の続きです。`github.com/aon-co-jp/pl2pl`、`2Poem`、`runo` を clone し、`runo/PORTING.md` の末尾を読んでください。次は 2Poem と Java_to の CI の確認と、2FastAPI の出力の未移植の応答の確認。期限は 2026-12-05 12:55。pl2pl 関連最優先、実測してから完了(push 後は CI も確認)、秘密は書かない、新しい REST は作らない、日英で README・CLAUDE・PORTING・POLICY を読んで更新して commit・push・VPS 反映、返答は日本語のみ。php-cli・Sinatra・Mojolicious の導入、JDBC ドライバーの取得、RFastAPI の公開は許可があるまで行わない。
+- English: Continuing. Clone `aon-co-jp/pl2pl`, `2Poem` and `runo` and read the end of `runo/PORTING.md`. Next: check the CI of 2Poem and Java_to, and how 2FastAPI outputs answer unported code. Deadline 2026-12-05 12:55. pl2pl first, verify before claiming done (check CI after pushing), no secrets, no new REST, update the four docs in Japanese and English, commit, push and update the VPS, reply in Japanese. Do not install php-cli, Sinatra or Mojolicious, download a JDBC driver, or publish RFastAPI until permitted.
