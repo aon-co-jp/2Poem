@@ -471,3 +471,19 @@ def test_static_template_is_ported_and_dynamic_is_not(tmp_path):
     routes, _, _, _ = extract.extract_project(str(tmp_path))
     emit.generate(routes, str(out / "rpoem"), "rpoem", source_root=str(tmp_path))  # RPoem は HTML を手書きしない(VNode)ので写さない
     assert "include_str!" not in (out / "rpoem" / "src" / "main.rs").read_text(encoding="utf-8")
+
+
+def test_unported_bodies_answer_501_and_servers_are_local(tmp_path):
+    src = tmp_path / "app.py"
+    src.write_text('from flask import Flask\napp = Flask(__name__)\n\n@app.route("/x/<int:n>", methods=["DELETE"])\ndef drop(n):\n    repo.delete(n)\n    audit()\n    return "ok"\n', encoding="utf-8")
+    routes = extract.extract_project(str(tmp_path))[0]
+    assert routes
+
+    for target in ("poem", "rpoem"):
+        out = tmp_path / target
+        emit.generate(routes, str(out), target, source_root=str(tmp_path))
+        main = (out / "src" / "main.rs").read_text(encoding="utf-8")
+        assert "NOT_IMPLEMENTED" in main
+        assert "0.0.0.0" not in main and "0, 0, 0, 0" not in main
+        assert "127.0.0.1" in main or "127, 0, 0, 1" in main
+        assert "nosniff" in main and "64 * 1024" in main
