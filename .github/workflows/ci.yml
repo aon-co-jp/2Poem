@@ -15,8 +15,8 @@ jobs:
         python: ["3.10", "3.12", "3.x"]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "${{ matrix.python }}" }
       - run: python -m pip install -e ".[test]"
       - run: python -m pytest -q
@@ -24,8 +24,8 @@ jobs:
     # 変換結果(Poem 向け)が、その時点で最新の poem でコンパイルできること
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "3.x" }
       - run: python -m pip install -e .
       - run: |
@@ -37,21 +37,21 @@ jobs:
     # 変換結果(RPoem 向け、Django の例)が RPoem でコンパイルできること
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { path: 2Poem }
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { repository: aon-co-jp/RPoem, path: RPoem }
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { repository: aon-co-jp/open-web-server, path: open-web-server }
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { repository: aon-co-jp/RS-SmartTCP, path: RS-SmartTCP }
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { repository: aon-co-jp/open-raid-z, path: open-raid-z }
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { repository: aon-co-jp/open-cpu, path: open-cpu }
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { repository: aon-co-jp/RS-JSON, path: RS-JSON }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: "3.x" }
       - run: python -m pip install -e ./2Poem
       - run: |
@@ -73,8 +73,8 @@ jobs:
     needs: [test, generated-rust]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - run: python -m pip install build twine && python -m build && python -m twine check dist/*
       - name: sha256 for every asset (used by the startup self-update)
@@ -92,8 +92,8 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - run: python -m pip install build twine && python -m build && python -m twine check dist/*
       - uses: pypa/gh-action-pypi-publish@release/v1
