@@ -50,7 +50,7 @@ jobs:
       - uses: actions/checkout@v7
         with: { repository: aon-co-jp/open-cpu, path: open-cpu }
       - uses: actions/checkout@v7
-        with: { repository: aon-co-jp/RS-JSON, path: RS-JSON }
+        with: { repository: aon-co-jp/RJSON, path: RJSON }
       - uses: actions/setup-python@v7
         with: { python-version: "3.x" }
       - run: python -m pip install -e ./2Poem
